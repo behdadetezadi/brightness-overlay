@@ -1,0 +1,57 @@
+name: Platform report (does it work on my setup?)
+description: Tell us whether Brightness Overlay works on your OS / desktop / laptop. This is the most useful thing you can send.
+title: "[Platform report] "
+labels: ["platform-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Reports like this are how the Linux and macOS ports (and Windows 11, multi-monitor, docking) get verified.
+        A "it works" report is just as valuable as a "it doesn't".
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works as expected
+        - Works, with problems (describe below)
+        - Does not work
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 10
+        - Windows 11
+        - Linux (X11 session)
+        - Linux (Wayland session)
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OS version and desktop environment
+      description: "e.g. Windows 11 23H2 / Ubuntu 24.04, GNOME 46, Xorg / Fedora 41, KDE Plasma 6 (Wayland) / macOS 14.5"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Laptop or monitor, and graphics hardware
+      description: "e.g. Dell XPS 15 9570, Intel UHD 630 disabled + NVIDIA GTX 1050 Ti"
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup details
+      description: "Number of monitors, display scaling (125%, 150%…), docked or not, compositor (Linux) if you know it."
+  - type: textarea
+    id: notes
+    attributes:
+      label: What happened
+      description: "Did `brightness-overlay test` (Linux/macOS) or the install work? Did the hotkeys work? Anything odd? Paste `overlay.log` if something failed."
+    validations:
+      required: true

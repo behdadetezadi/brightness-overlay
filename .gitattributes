@@ -1,0 +1,11 @@
+# Let git normalise line endings for text by default.
+* text=auto
+
+# Batch files must stay CRLF exactly as committed (LF-only .cmd files can misbehave).
+*.cmd -text
+
+# These run on Unix: always LF, so a Windows checkout does not break the shebang.
+*.sh text eol=lf
+*.py text eol=lf
+*.swift text eol=lf
+*.yml text eol=lf

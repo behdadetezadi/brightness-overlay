@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    name: Windows - syntax, ASCII-only, C# compiles
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every PowerShell file parses
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem -Recurse -Include *.ps1) {
+            $errs = $null; $tok = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tok, [ref]$errs)
+            foreach ($e in $errs) { Write-Host "$($f.Name):$($e.Extent.StartLineNumber): $($e.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+          Write-Host 'All PowerShell files parse.'
+
+      - name: .ps1 and .cmd files are ASCII-only (Windows PowerShell 5.1 misreads UTF-8 without a BOM)
+        shell: powershell
+        run: |
+          $bad = @()
+          foreach ($f in Get-ChildItem -Recurse -Include *.ps1, *.cmd) {
+            if ([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Select-Object -First 1) { $bad += $f.FullName }
+          }
+          if ($bad) { Write-Host "Non-ASCII bytes in: $($bad -join ', ')"; exit 1 }
+          Write-Host 'All .ps1 and .cmd files are ASCII-only.'
+
+      - name: The embedded C# compiles with the .NET Framework compiler
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $text = Get-Content -Raw windows/BrightnessOverlay.ps1
+          if ($text -notmatch '(?s)\$source = @''\r?\n(.*?)\r?\n''@') { throw 'Could not find the C# block in BrightnessOverlay.ps1' }
+          Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition $Matches[1] -Language CSharp
+          Write-Host 'C# compiled.'
+
+  linux:
+    name: Linux - tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax checks
+        run: |
+          python3 -m py_compile linux/brightness-overlay.py tests/test_linux.py
+          bash -n linux/install.sh
+          bash -n macos/install.sh
+
+      - name: Headless tests (command line, signals, orphans, installer-independent logic)
+        run: python3 -m unittest -v tests.test_linux.HeadlessTests
+
+      # Informational: needs the xvfb package and has not yet been seen passing on a hosted runner.
+      - name: X11 window tests under Xvfb
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          xvfb-run -a python3 -m unittest -v tests.test_linux.XServerTests
+
+  macos:
+    name: macOS - compiles (experimental port)
+    runs-on: macos-latest
+    # The macOS port was written without access to a Mac. Remove this line once the job has gone green.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: swiftc -O -swift-version 5 macos/brightness-overlay.swift -o "$RUNNER_TEMP/brightness-overlay"
+      - name: Smoke test
+        run: |
+          "$RUNNER_TEMP/brightness-overlay" --version
+          bash -n macos/install.sh

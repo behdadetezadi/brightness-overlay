@@ -1,0 +1,21 @@
+# Runtime files (created in the settings folder, but just in case someone runs from the repo)
+*.log
+overlay.pid
+level.txt
+level
+config.json
+
+# Compiled macOS binary (the source is macos/brightness-overlay.swift)
+/macos/brightness-overlay
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

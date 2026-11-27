@@ -1,0 +1,6 @@
+{
+  "step": 10,
+  "increaseHotkey": "Ctrl+Alt+Up",
+  "decreaseHotkey": "Ctrl+Alt+Down",
+  "primaryMonitorOnly": false
+}

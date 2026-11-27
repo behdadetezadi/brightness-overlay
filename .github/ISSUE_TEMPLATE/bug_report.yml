@@ -1,0 +1,63 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at [docs/troubleshooting.md](../blob/main/docs/troubleshooting.md) first: the hotkeys, script-policy and antivirus cases are covered there.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 10
+        - Windows 11
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OS version (and desktop environment / session type on Linux)
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Laptop or monitor model
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Install.cmd / Install.ps1 (Windows)
+        - linux/install.sh
+        - macos/install.sh
+        - Ran the script directly from the repository
+        - Other
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of the status command
+      description: "`brightness -Status` (Windows) or `brightness-overlay status` (Linux/macOS)"
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: overlay.log
+      description: "Windows: %LOCALAPPDATA%\\BrightnessOverlay\\overlay.log. Linux: ~/.local/state/brightness-overlay/overlay.log. macOS: ~/Library/Application Support/BrightnessOverlay/overlay.log"
+      render: text
